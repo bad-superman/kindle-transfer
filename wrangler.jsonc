@@ -2,6 +2,13 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "kindle-transfer",
   "main": "src/index.ts",
+  "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "kindle.amz-tools.xyz",
+      "custom_domain": true
+    }
+  ],
   "compatibility_date": "2026-12-29",
   "compatibility_flags": ["nodejs_compat"],
   "observability": {
