@@ -24,7 +24,7 @@
     {
       "binding": "DB",
       "database_name": "kindle-transfer-db",
-      "database_id": "00000000-0000-4000-8000-000000000001",
+      "database_id": "ab6c11fa-4d5a-4793-adf0-269335427d82",
       "migrations_dir": "migrations"
     }
   ],
