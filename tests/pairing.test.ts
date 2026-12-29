@@ -45,6 +45,28 @@ describe("pairing", () => {
     expect(await statusAfter.json()).toEqual({ status: "PAIRED" });
   });
 
+  it("rejects a cross-origin pairing request", async () => {
+    const receiver = await createReceiver();
+    const response = await exports.default.fetch(`${ORIGIN}/api/pair`, {
+      method: "POST",
+      headers: {
+        Origin: "https://evil.example",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ code: receiver.code, sender_name: "Evil" }),
+    });
+    expect(response.status).toBe(403);
+  });
+
+  it("accepts a Kindle-style form post that omits Origin", async () => {
+    const created = await exports.default.fetch(`${ORIGIN}/receiver/create`, {
+      method: "POST",
+      redirect: "manual",
+    });
+    expect(created.status).toBe(303);
+    expect(created.headers.get("Set-Cookie") ?? "").toContain("receiver_cap=");
+  });
+
   it("rejects a pairing code after it has been used", async () => {
     const receiver = await createReceiver();
     const first = await pairSender(receiver.code);
