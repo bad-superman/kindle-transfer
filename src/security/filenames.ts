@@ -1,5 +1,7 @@
 import { ALLOWED_EXTENSIONS } from "../constants";
 
+const UNSAFE_FILENAME_CHARS = /[\u0000-\u001F\u007F\u2028\u2029\\/:"*?<>|]/g;
+
 export function escapeHtml(value: string): string {
   return value
     .replaceAll("&", "&amp;")
@@ -10,26 +12,41 @@ export function escapeHtml(value: string): string {
 }
 
 export function sanitizeFilename(filename: string): string | null {
-  const trimmed = filename.trim().replaceAll("\\", "/");
+  const trimmed = filename.normalize("NFC").trim().replaceAll("\\", "/");
   const base = trimmed.split("/").pop() ?? "";
   if (!base || base === "." || base === "..") {
     return null;
   }
-  const cleaned = base.replace(/[^\w.\- ()[\]]+/g, "_").slice(0, 180);
-  if (!cleaned || cleaned.startsWith(".")) {
+  const cleaned = base.replace(UNSAFE_FILENAME_CHARS, "").replace(/^\.+/, "").trim().slice(0, 180);
+  if (!cleaned || cleaned === "." || cleaned === "..") {
     return null;
   }
-  const lower = cleaned.toLowerCase();
-  const allowed = ALLOWED_EXTENSIONS.some((extension) => lower.endsWith(extension));
-  return allowed ? cleaned : null;
+  const extension = allowedExtension(cleaned);
+  if (!extension || cleaned.length <= extension.length) {
+    return null;
+  }
+  return cleaned;
 }
 
 export function asciiDownloadName(filename: string): string {
-  const ascii = filename.replace(/[^\x20-\x7E]/g, "_").replace(/["\\]/g, "_");
-  return ascii || "book.bin";
+  const extension = allowedExtension(filename) ?? "";
+  const ascii = filename
+    .replace(/[^\x20-\x7E]/g, "_")
+    .replace(/["\\;\r\n]/g, "_")
+    .trim();
+  const stem = ascii.slice(0, Math.max(0, ascii.length - extension.length)).replace(/[._\s-]+/g, "");
+  if (!ascii || !stem) {
+    return `book${extension || ".bin"}`;
+  }
+  return ascii;
 }
 
 export function fileExtension(filename: string): string {
   const index = filename.lastIndexOf(".");
   return index === -1 ? "" : filename.slice(index).toLowerCase();
+}
+
+function allowedExtension(filename: string): string | null {
+  const lower = filename.toLowerCase();
+  return ALLOWED_EXTENSIONS.find((extension) => lower.endsWith(extension)) ?? null;
 }

@@ -2,7 +2,7 @@ body {
   margin: 0;
   background: #f4f1ea;
   color: #1b1b1b;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: Georgia, "Times New Roman", "Songti SC", "PingFang SC", "Noto Serif CJK SC", serif;
   font-size: 22px;
   line-height: 1.4;
 }

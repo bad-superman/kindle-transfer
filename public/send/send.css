@@ -16,7 +16,7 @@ body {
     radial-gradient(circle at top left, #fff8ea, transparent 40%),
     var(--paper);
   color: var(--ink);
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", serif;
 }
 
 .shell {

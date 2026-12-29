@@ -20,6 +20,49 @@ describe("upload", () => {
     ]);
   });
 
+  it("keeps a Chinese filename with an underscore", async () => {
+    const receiver = await createReceiver();
+    const paired = await pairSender(receiver.code);
+    const senderCookie = cookieFrom(paired, "sender_cap");
+    await approve(receiver.cookie);
+
+    const original = "一本书读懂财报_肖星.epub";
+    const uploaded = await uploadBook(senderCookie, original, "EPUB-BYTES");
+    const listed = await exports.default.fetch(`${ORIGIN}/api/files`, {
+      headers: { Cookie: senderCookie },
+    });
+    const payload = (await listed.json()) as { files: Array<{ id: string; filename: string; status: string }> };
+    expect(payload.files).toEqual([
+      expect.objectContaining({ id: uploaded.fileId, filename: original, status: "READY" }),
+    ]);
+
+    const page = await exports.default.fetch(`${ORIGIN}/receiver`, {
+      headers: { Cookie: receiver.cookie },
+    });
+    expect(await page.text()).toContain(original);
+  });
+
+  it("strips path segments and header-breaking characters from filenames", async () => {
+    const receiver = await createReceiver();
+    const paired = await pairSender(receiver.code);
+    const senderCookie = cookieFrom(paired, "sender_cap");
+    await approve(receiver.cookie);
+
+    const uploaded = await uploadBook(senderCookie, "..\\..\\财报_肖星.epub", "EPUB-BYTES");
+    const listed = await exports.default.fetch(`${ORIGIN}/api/files`, {
+      headers: { Cookie: senderCookie },
+    });
+    const payload = (await listed.json()) as { files: Array<{ filename: string }> };
+    expect(payload.files[0]?.filename).toBe("财报_肖星.epub");
+
+    const download = await exports.default.fetch(`${ORIGIN}/receiver/download/${uploaded.fileId}`, {
+      headers: { Cookie: receiver.cookie },
+    });
+    const disposition = download.headers.get("Content-Disposition") ?? "";
+    expect(disposition).toMatch(/^attachment; filename="[\x20-\x7E]+"$/);
+    expect(disposition).not.toMatch(/[\r\n]/);
+  });
+
   it("rejects disallowed extensions", async () => {
     const receiver = await createReceiver();
     const paired = await pairSender(receiver.code);
