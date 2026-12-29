@@ -34,11 +34,23 @@ export function asciiDownloadName(filename: string): string {
     .replace(/[^\x20-\x7E]/g, "_")
     .replace(/["\\;\r\n]/g, "_")
     .trim();
-  const stem = ascii.slice(0, Math.max(0, ascii.length - extension.length)).replace(/[._\s-]+/g, "");
-  if (!ascii || !stem) {
+  const stem = ascii.slice(0, Math.max(0, ascii.length - extension.length));
+  if (!ascii || !/[A-Za-z0-9]/.test(stem)) {
     return `book${extension || ".bin"}`;
   }
   return ascii;
+}
+
+export function contentDisposition(filename: string): string {
+  const safeName = sanitizeFilename(filename) ?? `book${allowedExtension(filename) ?? ".bin"}`;
+  const ascii = asciiDownloadName(safeName);
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${rfc5987Encode(safeName)}`;
+}
+
+function rfc5987Encode(value: string): string {
+  return encodeURIComponent(value).replace(/['()*]/g, (char) => {
+    return `%${char.charCodeAt(0).toString(16).toUpperCase()}`;
+  });
 }
 
 export function fileExtension(filename: string): string {

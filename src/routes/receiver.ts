@@ -8,7 +8,7 @@ import {
   readCookie,
   receiverCookie,
 } from "../security/cookies";
-import { asciiDownloadName } from "../security/filenames";
+import { contentDisposition } from "../security/filenames";
 import { isSameOriginMutation } from "../security/origin";
 import { RECEIVER_COOKIE } from "../constants";
 import { approvePairing, rejectPairing } from "../services/pairing";
@@ -94,7 +94,7 @@ receiverRoutes.get("/receiver/download/:id", async (c) => {
     headers: {
       "Content-Type": "application/octet-stream",
       "Content-Length": String(object.size),
-      "Content-Disposition": `attachment; filename="${asciiDownloadName(file.filename)}"`,
+      "Content-Disposition": contentDisposition(file.filename),
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },

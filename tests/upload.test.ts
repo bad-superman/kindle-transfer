@@ -59,7 +59,8 @@ describe("upload", () => {
       headers: { Cookie: receiver.cookie },
     });
     const disposition = download.headers.get("Content-Disposition") ?? "";
-    expect(disposition).toMatch(/^attachment; filename="[\x20-\x7E]+"$/);
+    expect(disposition).toMatch(/^attachment; filename="[\x20-\x7E]+"; filename\*=UTF-8''[%A-Za-z0-9._~-]+$/);
+    expect(decodeURIComponent(disposition.split("filename*=UTF-8''")[1] ?? "")).toBe("财报_肖星.epub");
     expect(disposition).not.toMatch(/[\r\n]/);
   });
 

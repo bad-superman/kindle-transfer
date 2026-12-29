@@ -23,7 +23,9 @@ describe("download", () => {
     });
     expect(download.status).toBe(200);
     expect(download.headers.get("Content-Type")).toBe("application/octet-stream");
-    expect(download.headers.get("Content-Disposition")).toContain("kindle-book.mobi");
+    expect(download.headers.get("Content-Disposition")).toBe(
+      `attachment; filename="kindle-book.mobi"; filename*=UTF-8''kindle-book.mobi`,
+    );
     expect(download.headers.get("Cache-Control")).toBe("private, no-store");
     expect(download.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(await download.text()).toBe("HELLO-KINDLE");
@@ -33,5 +35,24 @@ describe("download", () => {
     });
     expect(again.status).toBe(200);
     expect(await again.text()).toBe("HELLO-KINDLE");
+  });
+
+  it("keeps the Chinese filename in filename* and an ASCII fallback", async () => {
+    const receiver = await createReceiver();
+    const paired = await pairSender(receiver.code);
+    const senderCookie = cookieFrom(paired, "sender_cap");
+    await approve(receiver.cookie);
+    const original = "物联网开发实战 (郭朝斌).epub";
+    const uploaded = await uploadBook(senderCookie, original, "EPUB-BYTES");
+
+    const download = await exports.default.fetch(`${ORIGIN}/receiver/download/${uploaded.fileId}`, {
+      headers: { Cookie: receiver.cookie },
+    });
+    const disposition = download.headers.get("Content-Disposition") ?? "";
+    expect(disposition).toContain('filename="book.epub"');
+    expect(disposition).toContain("filename*=UTF-8''");
+    expect(disposition).toContain(encodeURIComponent("物联网开发实战"));
+    expect(decodeURIComponent(disposition.split("filename*=UTF-8''")[1] ?? "")).toBe(original);
+    expect(disposition).not.toMatch(/[\r\n]/);
   });
 });
