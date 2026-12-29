@@ -1,0 +1,2 @@
+# Copy to .dev.vars for local development. This value is not a real secret.
+TOKEN_PEPPER="local-dev-pepper-not-for-production"

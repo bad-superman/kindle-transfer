@@ -1,0 +1,70 @@
+body {
+  margin: 0;
+  background: #f4f1ea;
+  color: #1b1b1b;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 22px;
+  line-height: 1.4;
+}
+
+.page {
+  width: 92%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 0 48px;
+}
+
+h1 {
+  font-size: 32px;
+  margin: 0 0 12px;
+}
+
+.lead, .notice, p {
+  margin: 0 0 16px;
+}
+
+.notice {
+  border: 2px solid #1b1b1b;
+  padding: 10px;
+  background: #fff;
+}
+
+.panel {
+  border: 2px solid #1b1b1b;
+  background: #fff;
+  padding: 16px;
+  margin: 0 0 16px;
+}
+
+.code {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 42px;
+  letter-spacing: 6px;
+  font-weight: bold;
+  margin: 12px 0;
+}
+
+.button {
+  font-size: 22px;
+  padding: 10px 16px;
+  border: 2px solid #1b1b1b;
+  background: #1b1b1b;
+  color: #fff;
+}
+
+.button.secondary {
+  background: #fff;
+  color: #1b1b1b;
+}
+
+.files {
+  padding-left: 22px;
+}
+
+.files li {
+  margin: 0 0 12px;
+}
+
+a {
+  color: #1b1b1b;
+}

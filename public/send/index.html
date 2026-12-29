@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Send to Kindle</title>
+  <link rel="stylesheet" href="/send/send.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <p class="eyebrow">Temporary transfer</p>
+      <h1>Send a book to Kindle</h1>
+      <p class="sub">No account. Pair with the 8-digit code on the Kindle, wait for approval, then upload.</p>
+    </header>
+
+    <section class="card" id="pair-card">
+      <h2>1. Pair</h2>
+      <form id="pair-form">
+        <label for="code">Pairing code</label>
+        <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}" required>
+        <label for="sender-name">This device</label>
+        <input id="sender-name" name="sender_name" maxlength="80" value="Browser">
+        <button type="submit">Request connection</button>
+      </form>
+      <p class="status" id="pair-status">Not paired yet.</p>
+    </section>
+
+    <section class="card muted" id="upload-card">
+      <h2>2. Upload</h2>
+      <p>MOBI, AZW, AZW3, PRC, PDF, TXT, or EPUB. EPUB may not open on older Kindles. Max 50 MB each, 10 files, 200 MB per session.</p>
+      <form id="upload-form">
+        <input id="files" name="files" type="file" multiple accept=".mobi,.azw,.azw3,.prc,.pdf,.txt,.epub">
+        <button type="submit" id="upload-button" disabled>Upload selected books</button>
+      </form>
+      <ul id="file-list" class="files"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Session</h2>
+      <button type="button" id="close-session" class="secondary">Close sender session</button>
+    </section>
+  </main>
+  <script src="/send/send.js"></script>
+</body>
+</html>
