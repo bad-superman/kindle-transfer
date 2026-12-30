@@ -4,6 +4,7 @@ const uploadCard = document.getElementById("upload-card");
 const uploadForm = document.getElementById("upload-form");
 const uploadButton = document.getElementById("upload-button");
 const uploadHint = document.getElementById("upload-hint");
+const fileChosen = document.getElementById("file-chosen");
 const fileInput = document.getElementById("files");
 const fileList = document.getElementById("file-list");
 const closeButton = document.getElementById("close-session");
@@ -192,6 +193,13 @@ function updateUploadControls() {
   const hasFiles = Boolean(fileInput.files && fileInput.files.length > 0);
   uploadCard.classList.toggle("muted", !paired);
   uploadButton.disabled = !paired || !hasFiles;
+  if (!hasFiles) {
+    fileChosen.textContent = "No file chosen";
+  } else if (fileInput.files.length === 1) {
+    fileChosen.textContent = fileInput.files[0].name;
+  } else {
+    fileChosen.textContent = `${fileInput.files.length} files chosen`;
+  }
   if (!paired) {
     uploadHint.textContent = "Approve the connection on the Kindle first.";
     return;

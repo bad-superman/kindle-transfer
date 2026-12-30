@@ -30,7 +30,9 @@
       <h2>2. Upload</h2>
       <p>MOBI, AZW, AZW3, PRC, PDF, TXT, or EPUB. EPUB may not open on older Kindles. Max 50 MB each, 10 files, 200 MB per session.</p>
       <form id="upload-form">
-        <input id="files" name="files" type="file" multiple accept=".mobi,.azw,.azw3,.prc,.pdf,.txt,.epub">
+        <input id="files" class="file-input" name="files" type="file" multiple accept=".mobi,.azw,.azw3,.prc,.pdf,.txt,.epub">
+        <label class="file-picker" id="file-picker" for="files">Choose books</label>
+        <p class="file-chosen" id="file-chosen">No file chosen</p>
         <p class="upload-hint" id="upload-hint">Choose a book first. Upload stays disabled until a file is selected.</p>
         <button type="submit" id="upload-button" disabled>Upload selected books</button>
       </form>

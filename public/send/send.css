@@ -97,6 +97,33 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   font-size: 16px;
 }
 
+.file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.file-picker {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: #1d4ed8;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.file-chosen {
+  margin: 10px 0 0;
+  color: var(--ink);
+}
+
 #upload-button {
   background: #c2410c;
   color: #fff;
@@ -110,6 +137,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 
 @media (max-width: 720px) {
+  .file-picker,
   #upload-button {
     display: block;
     width: 100%;
@@ -118,6 +146,11 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
     padding: 16px 18px;
     border-radius: 14px;
     font-size: 20px;
+    text-align: center;
+  }
+
+  .file-picker {
+    line-height: 26px;
   }
 }
 
