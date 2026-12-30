@@ -16,6 +16,8 @@ describe("download", () => {
     const html = await page.text();
     expect(html).toContain("kindle-book.mobi");
     expect(html).toContain(`/receiver/download/${uploaded.fileId}`);
+    expect(html).toContain('http-equiv="refresh"');
+    expect(html).toContain('href="/receiver"');
     expect(html).not.toContain("<script");
 
     const download = await exports.default.fetch(`${ORIGIN}/receiver/download/${uploaded.fileId}`, {

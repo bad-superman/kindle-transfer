@@ -91,6 +91,36 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .status { min-height: 1.4em; }
 
+.upload-hint {
+  margin: 12px 0 0;
+  color: var(--accent);
+  font-size: 16px;
+}
+
+#upload-button {
+  background: #c2410c;
+  color: #fff;
+  font-weight: 700;
+}
+
+#upload-button:disabled {
+  background: #c2410c;
+  color: #fff;
+  opacity: 0.55;
+}
+
+@media (max-width: 720px) {
+  #upload-button {
+    display: block;
+    width: 100%;
+    min-height: 58px;
+    margin-top: 14px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    font-size: 20px;
+  }
+}
+
 .files {
   list-style: none;
   padding: 0;

@@ -11,7 +11,9 @@ export function renderReceiverPage(input: {
 }): string {
   const refresh =
     input.session &&
-    (input.session.status === SESSION_WAITING || input.session.status === SESSION_PENDING)
+    (input.session.status === SESSION_WAITING ||
+      input.session.status === SESSION_PENDING ||
+      input.session.status === SESSION_PAIRED)
       ? '<meta http-equiv="refresh" content="15">'
       : "";
 
@@ -77,7 +79,7 @@ ${closeForm()}`;
   if (input.session.status === SESSION_PAIRED) {
     const items =
       input.files.length === 0
-        ? "<p>No books yet. Refresh after the sender uploads.</p>"
+        ? "<p>No books yet. This page refreshes every 15 seconds after the sender uploads.</p>"
         : `<ul class="files">${input.files
             .map((file) => {
               const epubNote =
@@ -89,6 +91,7 @@ ${closeForm()}`;
             .join("")}</ul>`;
     return `<div class="panel">
 <p>Paired. Download a book with a normal link.</p>
+<p>This page refreshes every 15 seconds.</p>
 ${items}
 <p><a href="/receiver">Refresh</a></p>
 </div>

@@ -3,15 +3,19 @@ const pairStatus = document.getElementById("pair-status");
 const uploadCard = document.getElementById("upload-card");
 const uploadForm = document.getElementById("upload-form");
 const uploadButton = document.getElementById("upload-button");
+const uploadHint = document.getElementById("upload-hint");
 const fileInput = document.getElementById("files");
 const fileList = document.getElementById("file-list");
 const closeButton = document.getElementById("close-session");
 const senderName = document.getElementById("sender-name");
 
 let pollTimer = 0;
+let paired = false;
+let awaitingApproval = false;
 
 guessSenderName();
 refreshStatus();
+updateUploadControls();
 
 pairForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -28,15 +32,26 @@ pairForm.addEventListener("submit", async (event) => {
     pairStatus.textContent = payload.error || "Pairing failed.";
     return;
   }
-  pairStatus.textContent = "Waiting for the Kindle to approve.";
+  awaitingApproval = true;
+  pairStatus.textContent = "Waiting for the Kindle to approve. This page will update by itself.";
   startPolling();
+});
+
+fileInput.addEventListener("change", () => {
+  updateUploadControls();
 });
 
 uploadForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const files = Array.from(fileInput.files || []);
+  if (!paired) {
+    uploadHint.textContent = "Wait until the Kindle approves this connection.";
+    updateUploadControls();
+    return;
+  }
   if (files.length === 0) {
-    pairStatus.textContent = "Choose at least one book.";
+    uploadHint.textContent = "Choose a book first. Upload stays disabled until a file is selected.";
+    updateUploadControls();
     return;
   }
   uploadButton.disabled = true;
@@ -46,12 +61,12 @@ uploadForm.addEventListener("submit", async (event) => {
       await uploadOne(file);
     }
     fileInput.value = "";
-    pairStatus.textContent = "Upload complete. The Kindle can refresh and download.";
+    pairStatus.textContent = "Upload complete. The Kindle page will refresh and show the book.";
     await refreshFiles();
   } catch (error) {
     pairStatus.textContent = error instanceof Error ? error.message : "Upload failed.";
   } finally {
-    uploadButton.disabled = uploadCard.classList.contains("muted");
+    updateUploadControls();
   }
 });
 
@@ -61,9 +76,11 @@ closeButton.addEventListener("click", async () => {
     credentials: "same-origin",
   });
   stopPolling();
-  setPaired(false);
+  paired = false;
+  awaitingApproval = false;
   fileList.innerHTML = "";
   pairStatus.textContent = "Session closed.";
+  updateUploadControls();
 });
 
 async function uploadOne(file) {
@@ -96,24 +113,39 @@ async function uploadOne(file) {
 async function refreshStatus() {
   const response = await fetch("/api/pair/status", { credentials: "same-origin" });
   if (!response.ok) {
-    setPaired(false);
+    paired = false;
+    updateUploadControls();
     return;
   }
   const payload = await response.json();
   if (payload.status === "PAIRED") {
+    paired = true;
+    awaitingApproval = false;
     pairStatus.textContent = "Paired. You can upload books.";
-    setPaired(true);
     stopPolling();
+    updateUploadControls();
     await refreshFiles();
     return;
   }
   if (payload.status === "PENDING") {
-    pairStatus.textContent = "Waiting for the Kindle to approve.";
-    setPaired(false);
+    paired = false;
+    awaitingApproval = true;
+    pairStatus.textContent = "Waiting for the Kindle to approve. This page will update by itself.";
     startPolling();
+    updateUploadControls();
     return;
   }
-  setPaired(false);
+  paired = false;
+  if (awaitingApproval) {
+    awaitingApproval = false;
+    stopPolling();
+    if (payload.status === "EXPIRED" || payload.status === "CLOSED") {
+      pairStatus.textContent = "This connection expired. Enter a new pairing code.";
+    } else {
+      pairStatus.textContent = "The Kindle rejected the connection or it expired. Enter a new pairing code.";
+    }
+  }
+  updateUploadControls();
 }
 
 async function refreshFiles() {
@@ -156,9 +188,19 @@ function stopPolling() {
   }
 }
 
-function setPaired(paired) {
+function updateUploadControls() {
+  const hasFiles = Boolean(fileInput.files && fileInput.files.length > 0);
   uploadCard.classList.toggle("muted", !paired);
-  uploadButton.disabled = !paired;
+  uploadButton.disabled = !paired || !hasFiles;
+  if (!paired) {
+    uploadHint.textContent = "Approve the connection on the Kindle first.";
+    return;
+  }
+  if (!hasFiles) {
+    uploadHint.textContent = "Choose a book first. Upload stays disabled until a file is selected.";
+    return;
+  }
+  uploadHint.textContent = `${fileInput.files.length} file${fileInput.files.length === 1 ? "" : "s"} selected.`;
 }
 
 function guessSenderName() {
