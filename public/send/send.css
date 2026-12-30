@@ -97,6 +97,10 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   font-size: 16px;
 }
 
+#upload-form {
+  position: relative;
+}
+
 .file-input {
   position: absolute;
   width: 1px;
