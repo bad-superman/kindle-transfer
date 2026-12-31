@@ -1,0 +1,10 @@
+# Tunnel only. Do not bind kt-convert to port 80 or 443.
+# nginx on tx-sg already owns those ports.
+tunnel: <tunnel-id>
+credentials-file: /etc/cloudflared/<tunnel-id>.json
+
+ingress:
+  - hostname: convert.amz-tools.xyz
+    path: ^/v1/
+    service: http://127.0.0.1:8787
+  - service: http_status:404

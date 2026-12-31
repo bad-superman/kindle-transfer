@@ -10,7 +10,7 @@ describe("pairing", () => {
     const paired = await pairSender(receiver.code, "Desk Browser");
     expect(paired.status).toBe(200);
     const senderCookie = cookieFrom(paired, "sender_cap");
-    expect(await paired.json()).toEqual({ status: "PENDING" });
+    expect(await paired.json()).toEqual(expect.objectContaining({ status: "PENDING" }));
 
     const pendingPage = await exports.default.fetch(`${ORIGIN}/receiver`, {
       headers: { Cookie: receiver.cookie },
@@ -23,7 +23,7 @@ describe("pairing", () => {
     const statusBefore = await exports.default.fetch(`${ORIGIN}/api/pair/status`, {
       headers: { Cookie: senderCookie },
     });
-    expect(await statusBefore.json()).toEqual({ status: "PENDING" });
+    expect(await statusBefore.json()).toEqual(expect.objectContaining({ status: "PENDING" }));
 
     const blockedUpload = await exports.default.fetch(`${ORIGIN}/api/files`, {
       method: "POST",
@@ -42,7 +42,7 @@ describe("pairing", () => {
     const statusAfter = await exports.default.fetch(`${ORIGIN}/api/pair/status`, {
       headers: { Cookie: senderCookie },
     });
-    expect(await statusAfter.json()).toEqual({ status: "PAIRED" });
+    expect(await statusAfter.json()).toEqual(expect.objectContaining({ status: "PAIRED" }));
   });
 
   it("rejects a cross-origin pairing request", async () => {

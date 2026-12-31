@@ -6,8 +6,8 @@ export function clientIp(request: Request): string {
   );
 }
 
-export function jsonError(message: string, status: number): Response {
-  return Response.json({ error: message }, { status });
+export function jsonError(message: string, status: number, code: string): Response {
+  return Response.json({ error: message, error_code: code }, { status });
 }
 
 export function redirect(location: string, cookies: string[] = []): Response {
@@ -20,4 +20,8 @@ export function redirect(location: string, cookies: string[] = []): Response {
 
 export function nowMs(): number {
   return Date.now();
+}
+
+export function isoTime(ms: number): string {
+  return new Date(ms).toISOString();
 }

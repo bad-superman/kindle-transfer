@@ -1,0 +1,30 @@
+[Unit]
+Description=kt-convert ebook conversion service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ktconvert
+Group=ktconvert
+WorkingDirectory=/opt/kt-convert/current
+EnvironmentFile=/etc/kt-convert/config.env
+ExecStart=/opt/kt-convert/node/bin/node dist/server.js
+Restart=on-failure
+RestartSec=3
+
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWriteDirectories=/var/lib/kt-convert
+InaccessibleDirectories=/root /home
+UMask=0077
+
+MemoryLimit=512M
+CPUQuota=150%
+LimitNOFILE=4096
+LimitNPROC=256
+
+[Install]
+WantedBy=multi-user.target

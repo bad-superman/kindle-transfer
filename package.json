@@ -3,11 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "services/*"
+  ],
   "scripts": {
-    "dev": "wrangler d1 migrations apply kindle-transfer-db --local && wrangler dev --local",
+    "dev": "npm run build:sender && wrangler d1 migrations apply kindle-transfer-db --local && wrangler dev --local",
+    "build:sender": "npm run build --workspace=@kindle-transfer/sender",
     "db:migrate:local": "wrangler d1 migrations apply kindle-transfer-db --local",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "test": "vitest run && vitest run --config packages/core/vitest.config.ts && npm test --workspace=@kindle-transfer/convert && node scripts/check-boundaries.mjs",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p packages/core/tsconfig.json",
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
@@ -16,6 +22,7 @@
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.13.2",
     "@cloudflare/workers-types": "^5.20261225.1",
+    "@types/node": "^26.6.12",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.177.0"

@@ -1,0 +1,9 @@
+{
+  "name": "传书到 Kindle",
+  "short_name": "传书",
+  "start_url": "/send",
+  "display": "standalone",
+  "background_color": "#F2EFE7",
+  "theme_color": "#F2EFE7",
+  "lang": "zh-CN"
+}

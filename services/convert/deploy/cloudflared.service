@@ -1,0 +1,16 @@
+[Unit]
+Description=Cloudflare Tunnel for kt-convert
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ktconvert
+Group=ktconvert
+ExecStart=/usr/local/bin/cloudflared tunnel --config /etc/cloudflared/kt-convert.yml run
+Restart=on-failure
+RestartSec=3
+MemoryLimit=128M
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

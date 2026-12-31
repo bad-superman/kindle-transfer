@@ -1,0 +1,6 @@
+{
+  "miniprogramRoot": "./dist",
+  "projectname": "kindle-transfer-sender",
+  "appid": "touristappid",
+  "setting": { "urlCheck": false }
+}
