@@ -75,3 +75,7 @@ export const TRANSFER_ERROR_CODES = [
 export function transferErrorText(code: string): string {
   return TRANSFER_ERROR_COPY[code] ?? TRANSFER_ERROR_COPY.unknown;
 }
+
+export function convertErrorText(code: string): string {
+  return CONVERT_ERROR_COPY[code] ?? CONVERT_ERROR_COPY.unknown;
+}

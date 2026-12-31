@@ -44,17 +44,32 @@ export class ConvertApi {
     return body as unknown as CreatedJob;
   }
 
-  async upload(jobId: string, token: string, file: Blob): Promise<void> {
-    const response = await fetch(`${this.base}/jobs/${jobId}/source`, {
-      method: "PUT",
-      headers: {
-        authorization: `Bearer ${token}`,
-        "content-type": "application/octet-stream",
-      },
-      body: file,
+  upload(jobId: string, token: string, file: Blob, onProgress?: (pct: number) => void): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("PUT", `${this.base}/jobs/${jobId}/source`);
+      xhr.setRequestHeader("authorization", `Bearer ${token}`);
+      xhr.setRequestHeader("content-type", "application/octet-stream");
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable && onProgress) onProgress(Math.round((event.loaded / event.total) * 100));
+      };
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          onProgress?.(100);
+          resolve();
+          return;
+        }
+        let code = "internal";
+        try {
+          code = String((JSON.parse(xhr.responseText) as { error_code?: string }).error_code ?? "internal");
+        } catch {
+          code = "internal";
+        }
+        reject(Object.assign(new Error("upload_failed"), { code }));
+      };
+      xhr.onerror = () => reject(Object.assign(new Error("upload_failed"), { code: "network" }));
+      xhr.send(file);
     });
-    const body = await readJson(response);
-    if (!response.ok) throw Object.assign(new Error("upload_failed"), { code: body?.error_code ?? "internal" });
   }
 
   async status(jobId: string, token: string): Promise<JobStatus> {
@@ -74,6 +89,17 @@ export class ConvertApi {
     const body = await readJson(response);
     if (!response.ok) throw Object.assign(new Error("download_failed"), { code: body?.error_code ?? "internal" });
     return body as unknown as { url: string };
+  }
+
+  async cancel(jobId: string, token: string): Promise<void> {
+    const response = await fetch(`${this.base}/jobs/${jobId}`, {
+      method: "DELETE",
+      headers: { authorization: `Bearer ${token}` },
+    });
+    if (!response.ok && response.status !== 204) {
+      const body = await readJson(response);
+      throw Object.assign(new Error("cancel_failed"), { code: body?.error_code ?? "internal" });
+    }
   }
 
   private async get<T>(path: string): Promise<T> {
